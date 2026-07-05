@@ -64,6 +64,8 @@ git push origin v0.1.0
 
 Or run the **ContainerBar release** workflow manually and provide a version such as `0.1.0`.
 
+The release workflow also updates `warrendt/homebrew-tap` when the `HOMEBREW_TAP_TOKEN` repository secret is configured. Use a fine-grained token with **Contents: Read and write** permission for `warrendt/homebrew-tap`, then save it in `warrendt/containerbar` as `HOMEBREW_TAP_TOKEN`.
+
 For Mac App Store preparation, use a bundle identifier registered in your Apple Developer account, sign with a Mac App Distribution identity and provisioning profile, and use `signing/containerbar-appstore.entitlements` as the entitlement baseline:
 
 ```bash

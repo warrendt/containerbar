@@ -97,3 +97,49 @@ jobs:
               --title "ContainerBar ${VERSION}" \
               --notes "$notes"
           fi
+
+      - name: Update Homebrew tap
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${HOMEBREW_TAP_TOKEN}" ]; then
+            echo "::warning::HOMEBREW_TAP_TOKEN is not configured; skipping Homebrew tap update."
+            exit 0
+          fi
+
+          sha256="$(awk '{print $1}' "release/ContainerBar-${VERSION}-macos-arm64.zip.sha256")"
+          git clone "https://x-access-token:${HOMEBREW_TAP_TOKEN}@github.com/warrendt/homebrew-tap.git" homebrew-tap
+
+          mkdir -p homebrew-tap/Casks
+          cat > homebrew-tap/Casks/containerbar.rb <<EOF
+          cask "containerbar" do
+            version "${VERSION}"
+            sha256 "${sha256}"
+
+            url "https://github.com/warrendt/containerbar/releases/download/v#{version}/ContainerBar-#{version}-macos-arm64.zip"
+            name "ContainerBar"
+            desc "macOS menu bar app for Apple container"
+            homepage "https://github.com/warrendt/containerbar"
+
+            depends_on arch: :arm64
+            depends_on macos: ">= :sequoia"
+
+            app "ContainerBar.app"
+          end
+          EOF
+
+          ruby -c homebrew-tap/Casks/containerbar.rb
+
+          git -C homebrew-tap config user.name "github-actions[bot]"
+          git -C homebrew-tap config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git -C homebrew-tap diff --quiet -- Casks/containerbar.rb; then
+            echo "Homebrew tap already points at ContainerBar ${VERSION}."
+            exit 0
+          fi
+
+          git -C homebrew-tap add Casks/containerbar.rb
+          git -C homebrew-tap commit -m "Update ContainerBar cask to ${VERSION}"
+          git -C homebrew-tap push origin main
