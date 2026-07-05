@@ -26,10 +26,10 @@ let builderShimVersion = "0.12.0"
 let scVersion = "0.34.0"
 
 let package = Package(
-    name: "container",
+    name: "containerbar",
     platforms: [.macOS("15")],
     products: [
-        .executable(name: "container-menu-bar", targets: ["ContainerMenuBar"]),
+        .executable(name: "containerbar", targets: ["ContainerBar"]),
         .library(name: "ContainerCommands", targets: ["ContainerCommands"]),
         .library(name: "ContainerBuild", targets: ["ContainerBuild"]),
         .library(name: "ContainerAPIService", targets: ["ContainerAPIService"]),
@@ -82,9 +82,9 @@ let package = Package(
             path: "Sources/CLI"
         ),
         .executableTarget(
-            name: "ContainerMenuBar",
+            name: "ContainerBar",
             dependencies: [],
-            path: "Sources/MenuBar"
+            path: "Sources/ContainerBar"
         ),
         .testTarget(
             name: "CLITests",

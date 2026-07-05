@@ -31,6 +31,51 @@ BUILD_CONFIGURATION=release make all test integration
 BUILD_CONFIGURATION=release make install
 ```
 
+## Build ContainerBar
+
+ContainerBar is the macOS menu bar app for `container`. Build a signed local app bundle with:
+
+```bash
+make containerbar-app
+open bin/debug/ContainerBar.app
+```
+
+For a release-style bundle, provide your bundle identifier and signing identity:
+
+```bash
+BUILD_CONFIGURATION=release \
+CONTAINERBAR_BUNDLE_IDENTIFIER=com.example.containerbar \
+CODESIGN_IDENTITY="Developer ID Application: Example, Inc. (TEAMID)" \
+make containerbar-app
+```
+
+The app bundle is written to `bin/<configuration>/ContainerBar.app`, includes the ContainerBar app icon and metadata, and bundles the `container` CLI next to the `containerbar` executable so the GUI can find it without relying on `/usr/local/bin/container`. ContainerBar checks `warrendt/containerbar` GitHub Releases for updates.
+
+## Publish a GitHub release
+
+The ContainerBar release pipeline lives in `.github/workflows/release.yml` and publishes macOS arm64 app zips to GitHub Releases in `warrendt/containerbar`.
+
+Create a release by pushing a version tag:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Or run the **ContainerBar release** workflow manually and provide a version such as `0.1.0`.
+
+For Mac App Store preparation, use a bundle identifier registered in your Apple Developer account, sign with a Mac App Distribution identity and provisioning profile, and use `signing/containerbar-appstore.entitlements` as the entitlement baseline:
+
+```bash
+BUILD_CONFIGURATION=release \
+CONTAINERBAR_BUNDLE_IDENTIFIER=com.example.containerbar \
+CODESIGN_IDENTITY="3rd Party Mac Developer Application: Example, Inc. (TEAMID)" \
+ENTITLEMENTS=signing/containerbar-appstore.entitlements \
+make containerbar-app
+```
+
+ContainerBar shells out to the bundled `container` CLI and depends on the existing `container` system services. Before App Store submission, validate the sandboxed build against Apple's current Mac App Store review requirements and your provisioning profile.
+
 ## Compile protobufs
 
 `container` uses gRPC to communicate to the builder virtual machine that creates images from `Dockerfile`s, and depends on specific versions of `grpc-swift` and `swift-protobuf`. If you make changes to the gRPC APIs in the [container-builder-shim](https://github.com/apple/container-builder-shim) project, install the tools and re-generate the gRPC code in this project using:

@@ -26,6 +26,8 @@ ROOT_DIR := $(shell git rev-parse --show-toplevel)
 BUILD_BIN_DIR = $(shell $(SWIFT) build -c $(BUILD_CONFIGURATION) --show-bin-path)
 STAGING_DIR := bin/$(BUILD_CONFIGURATION)/staging/
 PKG_PATH := bin/$(BUILD_CONFIGURATION)/container-installer-unsigned.pkg
+CONTAINERBAR_APP_PATH := bin/$(BUILD_CONFIGURATION)/ContainerBar.app
+CONTAINERBAR_BUNDLE_IDENTIFIER ?= io.github.warrendt.containerbar
 DSYM_DIR := bin/$(BUILD_CONFIGURATION)/bundle/container-dSYM
 DSYM_PATH := bin/$(BUILD_CONFIGURATION)/bundle/container-dSYM.zip
 CODESIGN_OPTS ?= --force --sign - --timestamp=none
@@ -72,6 +74,13 @@ cli:
 container: build
 	@"$(MAKE)" BUILD_CONFIGURATION=$(BUILD_CONFIGURATION) DEST_DIR="$(ROOT_DIR)/" SUDO= install
 
+.PHONY: containerbar-app
+containerbar-app:
+	@echo Building ContainerBar application bundle...
+	@BUILD_CONFIGURATION="$(BUILD_CONFIGURATION)" \
+		BUNDLE_IDENTIFIER="$(CONTAINERBAR_BUNDLE_IDENTIFIER)" \
+		scripts/build-containerbar-app.sh
+
 .PHONY: release
 release: BUILD_CONFIGURATION = release
 release: all
@@ -104,7 +113,7 @@ $(STAGING_DIR):
 	@mkdir -p "$(join $(STAGING_DIR), libexec/container/plugins/machine-apiserver/resources)"
 
 	@install "$(BUILD_BIN_DIR)/container" "$(join $(STAGING_DIR), bin/container)"
-	@install "$(BUILD_BIN_DIR)/container-menu-bar" "$(join $(STAGING_DIR), bin/container-menu-bar)"
+	@install "$(BUILD_BIN_DIR)/containerbar" "$(join $(STAGING_DIR), bin/containerbar)"
 	@install "$(BUILD_BIN_DIR)/container-apiserver" "$(join $(STAGING_DIR), bin/container-apiserver)"
 	@install "$(BUILD_BIN_DIR)/container-runtime-linux" "$(join $(STAGING_DIR), libexec/container/plugins/container-runtime-linux/bin/container-runtime-linux)"
 	@install Sources/Plugins/RuntimeLinux/config.toml "$(join $(STAGING_DIR), libexec/container/plugins/container-runtime-linux/config.toml)"
@@ -126,7 +135,7 @@ $(STAGING_DIR):
 installer-pkg: $(STAGING_DIR)
 	@echo Signing container binaries...
 	@codesign $(CODESIGN_OPTS) --identifier com.apple.container.cli "$(join $(STAGING_DIR), bin/container)"
-	@codesign $(CODESIGN_OPTS) --identifier com.apple.container.menu-bar "$(join $(STAGING_DIR), bin/container-menu-bar)"
+	@codesign $(CODESIGN_OPTS) --identifier com.apple.container.containerbar "$(join $(STAGING_DIR), bin/containerbar)"
 	@codesign $(CODESIGN_OPTS) --identifier com.apple.container.apiserver "$(join $(STAGING_DIR), bin/container-apiserver)"
 	@codesign $(CODESIGN_OPTS) --prefix=com.apple.container. "$(join $(STAGING_DIR), libexec/container/plugins/container-core-images/bin/container-core-images)"
 	@codesign $(CODESIGN_OPTS) --prefix=com.apple.container. --entitlements=signing/container-runtime-linux.entitlements "$(join $(STAGING_DIR), libexec/container/plugins/container-runtime-linux/bin/container-runtime-linux)"
@@ -146,7 +155,7 @@ dsym:
 	@cp -a "$(BUILD_BIN_DIR)/container-network-vmnet.dSYM" "$(DSYM_DIR)"
 	@cp -a "$(BUILD_BIN_DIR)/container-core-images.dSYM" "$(DSYM_DIR)"
 	@cp -a "$(BUILD_BIN_DIR)/container-apiserver.dSYM" "$(DSYM_DIR)"
-	@cp -a "$(BUILD_BIN_DIR)/container-menu-bar.dSYM" "$(DSYM_DIR)"
+	@cp -a "$(BUILD_BIN_DIR)/containerbar.dSYM" "$(DSYM_DIR)"
 	@cp -a "$(BUILD_BIN_DIR)/container.dSYM" "$(DSYM_DIR)"
 
 	@echo Packaging the debug symbols...

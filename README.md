@@ -1,7 +1,10 @@
-<h1>
-  <img alt="Containerization logo" src="./assets/Containerization-Logo.png" width="70" valign="middle">
-  &nbsp;container
-</h1>
+# ContainerBar
+
+ContainerBar is a macOS menu bar app for running and managing Apple `container` workloads from a lightweight GUI. It bundles the `container` CLI next to the app executable so the GUI can run containers without depending on a separate CLI install.
+
+Download ContainerBar from the [GitHub Releases page](https://github.com/warrendt/containerbar/releases), unzip `ContainerBar.app`, and move it to Applications.
+
+## Bundled container CLI
 
 `container` is a tool that you can use to create and run Linux containers as lightweight virtual machines on your Mac. It's written in Swift, and optimized for Apple silicon.
 
@@ -19,9 +22,9 @@ You need a Mac with Apple silicon to run `container`. To build it, see the [BUIL
 
 `container` is supported on macOS 26, since it takes advantage of new features and enhancements to virtualization and networking in this release. We do not support older versions of macOS and the `container` maintainers typically will not address issues that cannot be reproduced on macOS 26.
 
-### Initial install
+### Initial container CLI install
 
-Download the latest signed installer package for `container` from the [GitHub release page](https://github.com/apple/container/releases).
+ContainerBar bundles the CLI for GUI actions. If you also want the standalone `container` command in your shell, install it separately.
 
 To install the tool, double-click the package file and follow the instructions. Enter your administrator password when prompted, to give the installer permission to place the installed files under `/usr/local`.
 
