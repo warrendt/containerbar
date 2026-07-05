@@ -17,7 +17,7 @@ permissions:
 jobs:
   release:
     name: Build and publish ContainerBar
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 60
     env:
       BUILD_CONFIGURATION: release
@@ -53,6 +53,12 @@ jobs:
           echo "VERSION=${version}" >> "$GITHUB_ENV"
           echo "TAG=${tag}" >> "$GITHUB_ENV"
           echo "GIT_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Show toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
 
       - name: Build ContainerBar app
         env:
