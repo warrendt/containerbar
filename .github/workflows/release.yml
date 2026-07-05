@@ -17,7 +17,7 @@ permissions:
 jobs:
   release:
     name: Build and publish ContainerBar
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       BUILD_CONFIGURATION: release
